@@ -39,8 +39,20 @@ map('v', 'J', ':m +1<CR> gv')
 -- remap paste that keeps the clipboard
 map('x', '<leader>p', '"_dP')
 
+-- Remap C-l (From neovim/runtime/lua/vim/_core/defaults.lua)
+map('n', '<M-l>', '<Cmd>nohlsearch<Bar>diffupdate<Bar>normal! <C-l><CR>', {
+  desc = ':help CTRL-L-default',
+})
+
+-- Windows
+map("n", "<C-h>", "<C-w>h")
+map("n", "<C-j>", "<C-w>j")
+map("n", "<C-k>", "<C-w>k")
+map("n", "<C-l>", "<C-w>l")
+
 -- terminal simpler escape
 map('t', '<C-]>', '<c-\\><c-n>')
+--map('t', '<Esc><Esc>', '<c-\\><c-n>')
 
 -- Quick list/ Loc list
 map('n', '<leader>tq', function()
