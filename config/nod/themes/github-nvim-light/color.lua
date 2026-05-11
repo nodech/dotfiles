@@ -4,6 +4,9 @@ local color = {
   setup = function ()
     vim.o.background = 'light'
     require('github-theme').setup({
+      options = {
+        hide_nc_statusline = false,
+      },
       palettes = {
         github_light = {
           bg1 = '#f6f8fa',
@@ -20,6 +23,8 @@ local color = {
       },
       groups = {
         all = {
+          StatusLine = { fg = '#0550ae', bg = '#d8dee4', bold = true },
+          StatusLineNC = { fg = '#656d76', bg = '#eef2f6' },
           NormalFloat = { bg = '#eef2f6' },
           FloatBorder = { fg = '#d0d7de', bg = '#eef2f6' },
           CursorLine = { bg = '#f0f3f6' },
