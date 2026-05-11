@@ -1,0 +1,28 @@
+#compdef chcolor.sh chcolor
+
+_chcolor_themes() {
+  local themes_dir="${HOME}/.config/nod/themes"
+  local -a themes
+
+  [[ -d "$themes_dir" ]] || return 1
+
+  themes=(${(f)"$(command ls -1 "$themes_dir" 2>/dev/null)"})
+  (( ${#themes[@]} )) || return 1
+
+  _describe -t chcolor-themes 'theme' themes
+}
+
+_chcolor() {
+  local curcontext="$curcontext" ret=1
+  typeset -A opt_args
+
+  _arguments -C \
+    '(-c -h)-l[List available themes]' \
+    '(-l -h)-c[Print the current theme]' \
+    '(-l -c)-h[Show help]' \
+    '(-l -c -h)1:theme:_chcolor_themes' && ret=0
+
+  return ret
+}
+
+_chcolor "$@"
