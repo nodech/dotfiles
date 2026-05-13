@@ -4,8 +4,8 @@ BASE_SESSION="scratch"
 GROUP_PREFIX="scratch-popup"
 SESSION_GROUP_PREFIX="${GROUP_PREFIX}-session"
 POPUP_SCRIPT="$HOME/.config/tmux/popup/popup.sh"
-POPUP_WIDTH="80%"
-POPUP_HEIGHT="70%"
+POPUP_WIDTH="90%"
+POPUP_HEIGHT="85%"
 
 popup_sanitize_key() {
     local raw_key="$1"
