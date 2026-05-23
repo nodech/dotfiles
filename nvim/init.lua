@@ -4,6 +4,7 @@ require('nod.plugins')
 require('nod.keymaps')
 require('nod.autocmds')
 require('nod.lsp')
+require('nod.coreui')
 
 -- setup nodstatusline
 local statusline = require('nod.statusline')
