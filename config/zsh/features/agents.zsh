@@ -14,6 +14,9 @@ codex-chat() {
   rmtrash "$dir"
 }
 
+alias codex-read='dev-shell run -m . --codex -- codex'
+alias codex-write='dev-shell run -w . --codex -- codex'
+
 claude-chat() {
   local dir
   dir="$(mktemp -d --suffix=.chat)"
