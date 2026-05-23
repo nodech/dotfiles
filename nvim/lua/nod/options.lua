@@ -51,8 +51,8 @@ vim.opt.smartindent = true    -- smart indent
 vim.opt.completeopt='menuone,menu,longest,preview'
 -- vim.opt.showtabline = 2       -- always on. (experiment with custom tabline)
 
-vim.opt.wildignore = {
-}
+vim.opt.cmdheight = 0 -- Don't have reserved line ??
+vim.opt.wildignore = {}
 
 vim.opt.termguicolors = true  -- use terminal colors
 
