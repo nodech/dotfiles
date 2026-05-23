@@ -207,3 +207,22 @@ end)
 map('n', 'gl', vim.diagnostic.open_float)
 map('n', '<leader>dq', vim.diagnostic.setloclist)
 map('n', '<leader>dQ', vim.diagnostic.setqflist)
+
+local function diagnostics_without_harper()
+  local namespaces = {}
+
+  for namespace, metadata in pairs(vim.diagnostic.get_namespaces()) do
+    if not (metadata.name and metadata.name:match('^nvim%.lsp%.harper_ls%.')) then
+      namespaces[#namespaces + 1] = namespace
+    end
+  end
+
+  return namespaces
+end
+
+map('n', '<leader>dQ', function()
+  vim.diagnostic.setqflist({
+    namespace = diagnostics_without_harper(),
+    title = 'Diagnostics (without harper)',
+  })
+end)
