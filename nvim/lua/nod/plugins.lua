@@ -5,9 +5,9 @@ end
 local builtins = {
   {
     'nvim.undotree',
-    config_fn = function ()
+    config_fn = function()
       vim.keymap.set('n', '<leader>u', require('undotree').open)
-    end
+    end,
   },
 }
 
@@ -121,11 +121,11 @@ local plugins = {
   { gh('nodech/vim-surround') }, -- tpope
   {
     gh('nodech/vim-visual-multi'),
-    config_fn = function ()
+    config_fn = function()
       vim.cmd [[
       let g:VM_leader = '\'
       ]]
-    end
+    end,
   }, -- mg979
   {
     gh('nodech/quick-scope'),
@@ -207,7 +207,7 @@ local plugins = {
   },
 }
 
-local run_config = function (mod)
+local run_config = function(mod)
   if mod.config then
     local success, err = pcall(require, mod.config)
 

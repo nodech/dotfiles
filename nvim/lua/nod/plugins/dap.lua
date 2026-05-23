@@ -4,7 +4,6 @@ if not dap then
   return
 end
 
-
 dap.adapters.lldb = {
   type = 'executable',
   command = '/usr/bin/lldb-dap',
@@ -14,14 +13,14 @@ dap.adapters.lldb = {
 
 dap.adapters.codelldb = {
   type = 'server',
-  port = "${port}",
+  port = '${port}',
   executable = {
     command = vim.fn.expand('~/.custom_sys/usr/lib/codelldb/adapter/codelldb'),
     args = { '--port', '${port}' },
   },
 }
 
-dap.adapters.c = dap.adapters.lldb;
+dap.adapters.c = dap.adapters.lldb
 
 dap.configurations.rust = {
   {
@@ -39,7 +38,9 @@ dap.configurations.rust = {
       -- Find out where to look for the pretty printer Python module
       local rustc_sysroot = vim.fn.trim(vim.fn.system('rustc --print sysroot'))
 
-      local script_import = 'command script import "' .. rustc_sysroot .. '/lib/rustlib/etc/lldb_lookup.py"'
+      local script_import = 'command script import "'
+        .. rustc_sysroot
+        .. '/lib/rustlib/etc/lldb_lookup.py"'
       local commands_file = rustc_sysroot .. '/lib/rustlib/etc/lldb_commands'
 
       local commands = {}
@@ -57,37 +58,39 @@ dap.configurations.rust = {
     -- ...,
   },
   {
-    name = "Debug Rust test (manual binary)",
-    type = "codelldb",
-    request = "launch",
+    name = 'Debug Rust test (manual binary)',
+    type = 'codelldb',
+    request = 'launch',
     -- expressions = "simple",
-    expressions = "native",
-    sourceLanguages = { "rust" },
+    expressions = 'native',
+    sourceLanguages = { 'rust' },
     program = function()
       -- Auto-detect: compile and grab the binary path
-      local project_name = vim.fn.input("Project name: ", "matiane-core");
-      local cmd = 'cargo test -p ' .. project_name .. ' --lib --no-run --message-format=json 2>/dev/null'
+      local project_name = vim.fn.input('Project name: ', 'matiane-core')
+      local cmd = 'cargo test -p '
+        .. project_name
+        .. ' --lib --no-run --message-format=json 2>/dev/null'
         .. " | jq -r 'select(.executable != null) | .executable'"
       local handle = io.popen(cmd)
-      local result = handle:read("*a"):gsub("%s+$", "")
+      local result = handle:read('*a'):gsub('%s+$', '')
       handle:close()
-      if result == "" then
-        return vim.fn.input("Path to test binary: ")
+      if result == '' then
+        return vim.fn.input('Path to test binary: ')
       end
       return result
     end,
-    args = function ()
-      local test_name = vim.fn.input("Test name: ", "regex::exec::tests::test_is_match_one_repeat")
+    args = function()
+      local test_name = vim.fn.input('Test name: ', 'regex::exec::tests::test_is_match_one_repeat')
       return {
         test_name,
-        "--exact",
-        "--nocapture",
-        "--test-threads=1",
+        '--exact',
+        '--nocapture',
+        '--test-threads=1',
       }
     end,
-    cwd = "${workspaceFolder}",
+    cwd = '${workspaceFolder}',
     env = {
-      RUSTFLAGS = "-A warnings",
+      RUSTFLAGS = '-A warnings',
     },
     stopOnEntry = false,
   },
@@ -115,11 +118,11 @@ dap.configurations.c = {
     cwd = '${workspaceFolder}',
     stopOnEntry = false,
     args = function()
-        local input = vim.fn.input('Arguments: ')
-        return vim.split(input, ' ')
+      local input = vim.fn.input('Arguments: ')
+      return vim.split(input, ' ')
     end,
   },
-};
+}
 
 local dapui = modok('dapui')
 

@@ -40,4 +40,3 @@ autocmd('BufWinLeave', {
   pattern = '*',
   command = 'silent! mkview',
 })
-

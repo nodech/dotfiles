@@ -29,7 +29,6 @@ vim.cmd [[
   \ call fzf#run(fzf#wrap({ 'source': 'fd --type d', 'dir': <q-args>, 'sink': 'e' }))
 ]]
 
-
 vim.cmd([[
   function! GitCommitSubjectPick() abort
     let l:root = finddir('.git', expand('%:p:h') . ';')

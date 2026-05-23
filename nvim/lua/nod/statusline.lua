@@ -23,7 +23,7 @@ local colors = {
 
 local filetypeMap = {
   javascript = 'js',
-  markdown = 'md'
+  markdown = 'md',
 }
 
 local recover = {}
@@ -46,12 +46,12 @@ local function cc()
 end
 
 local function get_git_state()
-  local res = vim.fn.FugitiveExecute('status', '--short');
+  local res = vim.fn.FugitiveExecute('status', '--short')
   local state = {
     cwd = res.cwd,
     untracked = false,
     modified = false,
-    staged = false
+    staged = false,
   }
 
   for _, line in ipairs(res.stdout) do
@@ -87,7 +87,7 @@ end
 
 local function get_git_info()
   local info = {
-    is_git = false
+    is_git = false,
   }
 
   local success, result = pcall(vim.fn.FugitiveIsGitDir)
@@ -132,11 +132,11 @@ local function format_git_info(info)
   local gcolor = nil
 
   if info.summary.modified then
-    gcolor = "derror"
+    gcolor = 'derror'
   elseif info.summary.staged then
-    gcolor = "dwarning"
+    gcolor = 'dwarning'
   else
-    gcolor = "gadd"
+    gcolor = 'gadd'
   end
 
   local result = {}
@@ -191,7 +191,7 @@ local function get_cached_branch(no)
     local info = get_git_info()
     buffer_git_cache[no] = {
       info = info,
-      time = now
+      time = now,
     }
     return format_git_info(info)
   end
@@ -199,7 +199,7 @@ local function get_cached_branch(no)
   if cached.time + GIT_UPDATE_INTERVAL < now then
     cached = {
       info = get_git_info(),
-      time = now
+      time = now,
     }
 
     buffer_git_cache[no] = cached
@@ -281,5 +281,5 @@ return {
     table.insert(list, '%P')
 
     return table.concat(list)
-  end
+  end,
 }

@@ -7,15 +7,15 @@ end
 
 mod.setup {
   ensure_installed = {
-    "c",
-    "typescript",
-    "javascript",
-    "json",
-    "json5",
-    "jsdoc",
-    "lua",
-    "go",
-    "rust",
+    'c',
+    'typescript',
+    'javascript',
+    'json',
+    'json5',
+    'jsdoc',
+    'lua',
+    'go',
+    'rust',
   },
 
   auto_install = false,

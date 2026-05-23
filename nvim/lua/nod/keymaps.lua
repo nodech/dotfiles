@@ -45,10 +45,10 @@ map('n', '<M-l>', '<Cmd>nohlsearch<Bar>diffupdate<Bar>normal! <C-l><CR>', {
 })
 
 -- Windows
-map("n", "<C-h>", "<C-w>h")
-map("n", "<C-j>", "<C-w>j")
-map("n", "<C-k>", "<C-w>k")
-map("n", "<C-l>", "<C-w>l")
+map('n', '<C-h>', '<C-w>h')
+map('n', '<C-j>', '<C-w>j')
+map('n', '<C-k>', '<C-w>k')
+map('n', '<C-l>', '<C-w>l')
 
 -- terminal simpler escape
 map('t', '<C-]>', '<c-\\><c-n>')
@@ -86,6 +86,6 @@ map('n', '<leader>fd', function()
 end)
 
 -- Toggle window width / no resize on C-W =
-map('n', '<leader>wf', function ()
+map('n', '<leader>wf', function()
   vim.cmd 'set winfixwidth!'
 end)

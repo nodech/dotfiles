@@ -14,54 +14,53 @@ mod.setup {
     selection_modes = {
       ['@parameter.outer'] = 'v',
       ['@function.outer'] = 'V',
-    }
+    },
   },
 }
 
 local select = require 'nvim-treesitter-textobjects.select'
 
 local selmap = function(key, obj, query_group)
-  query_group = query_group or "textobjects"
+  query_group = query_group or 'textobjects'
 
-  vim.keymap.set({ "x", "o" }, key, function ()
+  vim.keymap.set({ 'x', 'o' }, key, function()
     select.select_textobject(obj, query_group)
   end)
 end
 
 -- selects
-selmap("af", "@function.outer")
-selmap("if", "@function.inner")
+selmap('af', '@function.outer')
+selmap('if', '@function.inner')
 
-selmap("aa", "@parameter.outer")
-selmap("ia", "@parameter.inner")
+selmap('aa', '@parameter.outer')
+selmap('ia', '@parameter.inner')
 
 -- swaps
 local swap = require 'nvim-treesitter-textobjects.swap'
 
-vim.keymap.set("n", "<leader>a", function()
-  swap.swap_next "@parameter.inner"
+vim.keymap.set('n', '<leader>a', function()
+  swap.swap_next '@parameter.inner'
 end)
 
-vim.keymap.set("n", "<leader>A", function()
-  swap.swap_previous "@parameter.inner"
+vim.keymap.set('n', '<leader>A', function()
+  swap.swap_previous '@parameter.inner'
 end)
 
 -- moves
 local move = require 'nvim-treesitter-textobjects.move'
 
-vim.keymap.set({ "n", "x", "o" }, "]a", function ()
-  move.goto_next_start("@parameter.inner", "textobjects")
+vim.keymap.set({ 'n', 'x', 'o' }, ']a', function()
+  move.goto_next_start('@parameter.inner', 'textobjects')
 end)
 
-vim.keymap.set({ "n", "x", "o" }, "[a", function ()
-  move.goto_previous_start("@parameter.inner", "textobjects")
+vim.keymap.set({ 'n', 'x', 'o' }, '[a', function()
+  move.goto_previous_start('@parameter.inner', 'textobjects')
 end)
 
-
-vim.keymap.set({ "n", "x", "o" }, "]f", function ()
-  move.goto_next_start("@function.outer", "textobjects")
+vim.keymap.set({ 'n', 'x', 'o' }, ']f', function()
+  move.goto_next_start('@function.outer', 'textobjects')
 end)
 
-vim.keymap.set({ "n", "x", "o" }, "[f", function ()
-  move.goto_previous_start("@function.outer", "textobjects")
+vim.keymap.set({ 'n', 'x', 'o' }, '[f', function()
+  move.goto_previous_start('@function.outer', 'textobjects')
 end)

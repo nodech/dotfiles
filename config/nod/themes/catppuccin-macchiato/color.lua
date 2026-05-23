@@ -1,11 +1,11 @@
 local color = {
   plugin = 'nodech/catppuccin-nvim',
   colorscheme = 'catppuccin',
-  setup = function ()
+  setup = function()
     require('catppuccin').setup({
-      flavour = 'macchiato'
+      flavour = 'macchiato',
     })
-  end
+  end,
 }
 
 return color
