@@ -1,0 +1,237 @@
+#!/usr/bin/env bash
+
+set -Eeuo pipefail
+
+OUTPUT_NAME="${POWER_PROFILE_OUTPUT:-eDP-1}"
+BATTERY_MODE="${POWER_PROFILE_BATTERY_MODE:-2880x1800@60Hz}"
+AC_MODE="${POWER_PROFILE_AC_MODE:-2880x1800@120Hz}"
+BATTERY_BRIGHTNESS="${POWER_PROFILE_BATTERY_BRIGHTNESS:-35%}"
+AC_BRIGHTNESS="${POWER_PROFILE_AC_BRIGHTNESS:-80%}"
+BATTERY_DEVICE="${POWER_PROFILE_BATTERY_DEVICE:-/org/freedesktop/UPower/devices/battery_BAT0}"
+
+force=0
+print_state=0
+
+usage() {
+  cat <<EOF
+Usage: ${0##*/} [--force] [--print-state]
+
+Detect AC/battery state and apply the configured Sway output mode and brightness.
+
+Environment overrides:
+  POWER_PROFILE_OUTPUT             default: eDP-1
+  POWER_PROFILE_BATTERY_MODE       default: 2880x1800@60Hz
+  POWER_PROFILE_AC_MODE            default: 2880x1800@120Hz
+  POWER_PROFILE_BATTERY_BRIGHTNESS default: 35%
+  POWER_PROFILE_AC_BRIGHTNESS      default: 80%
+  POWER_PROFILE_BATTERY_DEVICE     default: /org/freedesktop/UPower/devices/battery_BAT0
+EOF
+}
+
+while (($#)); do
+  case "$1" in
+    --force)
+      force=1
+      ;;
+    --print-state)
+      print_state=1
+      ;;
+    -h | --help)
+      usage
+      exit 0
+      ;;
+    *)
+      echo "Unknown argument: $1" >&2
+      usage >&2
+      exit 2
+      ;;
+  esac
+  shift
+done
+
+log() {
+  printf '%s\n' "power-profile-apply: $*" >&2
+}
+
+runtime_dir() {
+  if [[ -n "${XDG_RUNTIME_DIR:-}" ]]; then
+    printf '%s\n' "$XDG_RUNTIME_DIR"
+  else
+    printf '/tmp/power-profile-%s\n' "$(id -u)"
+  fi
+}
+
+state_file="$(runtime_dir)/power-profile-apply.state"
+lock_file="$(runtime_dir)/power-profile-apply.lock"
+
+mkdir -p "$(dirname "$state_file")"
+
+if command -v flock >/dev/null 2>&1; then
+  exec 9>"$lock_file"
+  if ! flock -n 9; then
+    log "another apply run is already active"
+    exit 0
+  fi
+fi
+
+upower_property() {
+  local device="$1"
+  local property="$2"
+
+  upower -i "$device" 2>/dev/null \
+    | awk -F: -v property="$property" '
+      $1 ~ "^[[:space:]]*" property "$" {
+        gsub(/^[[:space:]]+|[[:space:]]+$/, "", $2)
+        print tolower($2)
+        exit
+      }
+    ' || true
+}
+
+detect_upower_state() {
+  local device online battery_state found_line_power=0
+
+  command -v upower >/dev/null 2>&1 || return 1
+
+  while IFS= read -r device; do
+    [[ "$device" == *"/line_power_"* ]] || continue
+    found_line_power=1
+
+    online="$(upower_property "$device" online)"
+    case "$online" in
+      yes | true | 1)
+        printf 'ac\n'
+        return 0
+        ;;
+    esac
+  done < <(upower -e 2>/dev/null)
+
+  battery_state="$(upower_property "$BATTERY_DEVICE" state)"
+  case "$battery_state" in
+    charging | fully-charged | pending-charge)
+      printf 'ac\n'
+      return 0
+      ;;
+    discharging | empty | pending-discharge)
+      printf 'battery\n'
+      return 0
+      ;;
+  esac
+
+  if ((found_line_power)); then
+    printf 'battery\n'
+    return 0
+  fi
+
+  return 1
+}
+
+detect_sysfs_state() {
+  local supply type online found_adapter=0
+
+  for supply in /sys/class/power_supply/*; do
+    [[ -d "$supply" && -r "$supply/type" ]] || continue
+    type="$(<"$supply/type")"
+
+    case "$type" in
+      Mains | USB | USB_C | USB_PD | USB_DCP | USB_CDP | USB_ACA | Wireless)
+        found_adapter=1
+        if [[ -r "$supply/online" ]]; then
+          online="$(<"$supply/online")"
+          if [[ "$online" == "1" ]]; then
+            printf 'ac\n'
+            return 0
+          fi
+        fi
+        ;;
+    esac
+  done
+
+  if ((found_adapter)); then
+    printf 'battery\n'
+    return 0
+  fi
+
+  return 1
+}
+
+detect_state() {
+  detect_upower_state && return 0
+  detect_sysfs_state && return 0
+
+  log "could not determine AC/battery state from UPower or /sys/class/power_supply"
+  return 1
+}
+
+find_swaysock() {
+  if [[ -z "${SWAYSOCK:-}" ]]; then
+    log "SWAYSOCK is not set"
+    return 1
+  fi
+
+  if [[ ! -S "$SWAYSOCK" ]]; then
+    log "SWAYSOCK is not a socket: $SWAYSOCK"
+    return 1
+  fi
+
+  return 0
+}
+
+apply_policy() {
+  local state="$1"
+  local mode brightness
+
+  case "$state" in
+    ac)
+      mode="$AC_MODE"
+      brightness="$AC_BRIGHTNESS"
+      ;;
+    battery)
+      mode="$BATTERY_MODE"
+      brightness="$BATTERY_BRIGHTNESS"
+      ;;
+    *)
+      log "internal error: unknown state '$state'"
+      return 1
+      ;;
+  esac
+
+  command -v swaymsg >/dev/null 2>&1 || {
+    log "swaymsg not found"
+    return 1
+  }
+
+  command -v brightnessctl >/dev/null 2>&1 || {
+    log "brightnessctl not found"
+    return 1
+  }
+
+  if ! find_swaysock; then
+    log "cannot run swaymsg; import the Sway environment into systemd and restart the service"
+    return 1
+  fi
+
+  log "applying $state policy: output $OUTPUT_NAME mode $mode, brightness $brightness"
+  swaymsg output "$OUTPUT_NAME" mode "$mode" >/dev/null
+  brightnessctl set "$brightness" >/dev/null
+}
+
+current_state="$(detect_state)"
+
+if ((print_state)); then
+  printf '%s\n' "$current_state"
+  exit 0
+fi
+
+last_state=""
+if [[ -r "$state_file" ]]; then
+  last_state="$(<"$state_file")"
+fi
+
+if ((!force)) && [[ "$current_state" == "$last_state" ]]; then
+  log "state unchanged ($current_state); nothing to apply"
+  exit 0
+fi
+
+apply_policy "$current_state"
+printf '%s\n' "$current_state" >"$state_file"

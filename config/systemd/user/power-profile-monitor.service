@@ -1,0 +1,11 @@
+[Unit]
+Description=Apply display power profile on AC and battery changes
+Documentation=man:upower(1) man:swaymsg(1) man:brightnessctl(1)
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/power-profile-monitor
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+
+[Install]
+WantedBy=default.target
