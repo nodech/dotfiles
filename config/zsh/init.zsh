@@ -14,8 +14,6 @@ ZSH_KEYMAP_STYLE="${ZSH_KEYMAP_STYLE:-$ZSH_KEYMAP_STYLE_DEFAULT}"
 export EDITOR='nvim'
 export SHELL=$(command -v zsh)
 
-export XDG_CONFIG_HOME=${XDG_CONFIG_HOME:-$HOME/.config}
-
 # Unique
 typeset -U path PATH fpath
 
