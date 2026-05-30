@@ -16,6 +16,9 @@ swayidle -w \
   timeout 300 "systemctl suspend" \
   before-sleep "$XDG_CONFIG_HOME/sway/scripts/sway-lock.sh" &
 
+  # timeout 100 'swaymsg "output * power off"' \
+  #   resume 'swaymsg "output * power on"' \
+
 pid="$!"
 printf '%s\n' "$pid" > "$pidfile"
 
