@@ -1,7 +1,5 @@
 #!/bin/bash
 
-#!/bin/bash
-
 # Ensure jq is installed
 if ! command -v jq &> /dev/null; then
     echo "Error: 'jq' is not installed. Please install it (e.g., sudo apt install jq)."
