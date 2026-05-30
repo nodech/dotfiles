@@ -134,12 +134,12 @@ mmcli_info_for_iface() {
     info=$(mmcli -m "$modem" 2>/dev/null || true)
     [ -n "$info" ] || continue
 
-    if printf '%s\n' "$info" | grep -Eq "ports:.*(^|[ ,])$iface \(net\)"; then
+    if printf '%s\n' "$info" | grep -E "ports:.*(^|[ ,])$iface \(net\)"; then
       printf '%s\n' "$info"
       return 0
     fi
 
-    if printf '%s\n' "$info" | grep -Eq "primary port:[[:space:]]*$iface([[:space:]]|$)"; then
+    if printf '%s\n' "$info" | grep -E "primary port:[[:space:]]*$iface([[:space:]]|$)"; then
       printf '%s\n' "$info"
       return 0
     fi
@@ -149,9 +149,14 @@ mmcli_info_for_iface() {
 }
 
 cellular_generation() {
-  iface=$1
-  info=$(mmcli_info_for_iface "$iface" || true)
-  tech=$(printf '%s\n' "$info" | sed -n 's/.*access tech:[[:space:]]*//p' | head -n 1)
+  # iface=$1
+  # info=$(mmcli_info_for_iface "$iface" || true)
+  # tech=$(printf '%s\n' "$info" | sed -n 's/.*access tech:[[:space:]]*//p' | head -n 1)
+  info=${1:-}
+  tech=$(printf '%s\n' "$info" | awk -F'access tech:[[:space:]]*' '
+    NF > 1 && tech == "" { tech = $2 }
+    END { if (tech != "") print tech }
+  ')
   tech=$(printf '%s' "$tech" | tr '[:upper:]' '[:lower:]')
 
   case "$tech" in
@@ -174,15 +179,24 @@ cellular_generation() {
 }
 
 cellular_operator() {
-  iface=$1
-  info=$(mmcli_info_for_iface "$iface" || true)
-  printf '%s\n' "$info" | sed -n 's/.*operator name:[[:space:]]*//p' | head -n 1
+  info=${1:-}
+  printf '%s\n' "$info" | awk -F'operator name:[[:space:]]*' '
+    NF > 1 && operator == "" { operator = $2 }
+    END { if (operator != "") print operator }
+  '
+
 }
 
 cellular_signal_quality() {
-  iface=$1
-  info=$(mmcli_info_for_iface "$iface" || true)
-  printf '%s\n' "$info" | sed -n 's/.*signal quality:[[:space:]]*\([0-9][0-9]*\)%.*/\1/p' | head -n 1
+  info=${1:-}
+  printf '%s\n' "$info" | awk '
+    /signal quality:/ && quality == "" {
+      quality = $0
+      sub(/^.*signal quality:[[:space:]]*/, "", quality)
+      sub(/%.*/, "", quality)
+    }
+    END { if (quality ~ /^[0-9][0-9]*$/) print quality }
+  '
 }
 
 cellular_icon() {
@@ -236,9 +250,10 @@ if is_wifi "$iface"; then
   alt="$label${ip_addr:+ - $ip_addr}  <span color='#FF1493'>󰅧</span> $tx_rate  <span color='#00BFFF'>󰅢</span> $rx_rate"
   class="wifi"
 elif is_cellular "$iface"; then
-  generation=$(cellular_generation "$iface")
-  operator=$(cellular_operator "$iface")
-  quality=$(cellular_signal_quality "$iface")
+  cellular_info=$(mmcli_info_for_iface "$iface" || true)
+  generation=$(cellular_generation "$cellular_info")
+  operator=$(cellular_operator "$cellular_info")
+  quality=$(cellular_signal_quality "$cellular_info")
   icon=$(cellular_icon "$quality")
   label=$operator
   if [ -n "$label" ] && [ "$generation" != "Cellular" ]; then

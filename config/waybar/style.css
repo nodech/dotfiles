@@ -51,6 +51,7 @@ button:hover {
 #idle_inhibitor,
 #scratchpad,
 #power-profiles-daemon,
+#custom-battery-watts,
 #mpd {
   margin-left: 15px;
   color: #ffffff;
@@ -282,4 +283,26 @@ label:focus {
 
 #privacy-item.audio-out {
     background-color: #0069d4;
+}
+
+#custom-battery-watts.good {
+  color: #8bd17c;
+}
+
+#custom-battery-watts.normal {
+  color: #d8c76f;
+}
+
+#custom-battery-watts.warning {
+  color: #f0a45d;
+}
+
+#custom-battery-watts.critical {
+  color: #f06c75;
+  font-weight: 700;
+}
+
+#custom-battery-watts.hidden {
+  padding: 0;
+  margin: 0;
 }

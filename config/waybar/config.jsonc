@@ -30,6 +30,7 @@
         "temperature",
         "backlight",
         "battery",
+        "custom/battery-watts",
         "clock",
         "sway/language",
         "custom/tray-separator",
@@ -213,5 +214,11 @@
       ],
       "dynamic-len": 50,
       "title-len": 20
+    },
+    "custom/battery-watts": {
+      "exec": "$XDG_CONFIG_HOME/waybar/scripts/battery-watts.sh",
+      "return-type": "json",
+      "interval": 5,
+      "tooltip": true
     }
 }
