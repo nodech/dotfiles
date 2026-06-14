@@ -203,8 +203,6 @@ map('n', ']w', function()
 end)
 
 map('n', 'gl', vim.diagnostic.open_float)
-map('n', '<leader>dq', vim.diagnostic.setloclist)
-map('n', '<leader>dQ', vim.diagnostic.setqflist)
 
 local function diagnostics_without_harper()
   local namespaces = {}
@@ -218,9 +216,50 @@ local function diagnostics_without_harper()
   return namespaces
 end
 
-map('n', '<leader>dQ', function()
-  vim.diagnostic.setqflist({
-    namespace = diagnostics_without_harper(),
-    title = 'Diagnostics (without harper)',
-  })
-end)
+local function diagnostic_list(loclist, title, severity)
+  return function()
+    local opts = {
+      namespace = diagnostics_without_harper(),
+      title = title,
+    }
+
+    if severity then
+      opts.severity = severity
+    end
+
+    if loclist then
+      vim.diagnostic.setloclist(opts)
+    else
+      vim.diagnostic.setqflist(opts)
+    end
+  end
+end
+
+local ERROR = vim.diagnostic.severity.ERROR
+local WARN_AND_UP = { min = vim.diagnostic.severity.WARN }
+
+-- Quickfix: project-wide diagnostics, navigate with ]q / [q
+map('n', '<leader>de', diagnostic_list(false, 'Project errors', ERROR), {
+  desc = 'Diagnostics quickfix errors',
+})
+
+map('n', '<leader>dw', diagnostic_list(false, 'Project warnings and errors', WARN_AND_UP), {
+  desc = 'Diagnostics quickfix warnings and errors',
+})
+
+map('n', '<leader>da', diagnostic_list(false, 'Project diagnostics'), {
+  desc = 'Diagnostics quickfix all',
+})
+
+-- Loclist: current window diagnostics, navigate with ]l / [l
+map('n', '<leader>dle', diagnostic_list(true, 'Errors', ERROR), {
+  desc = 'Diagnostics loclist errors',
+})
+
+map('n', '<leader>dlw', diagnostic_list(true, 'Warnings and errors', WARN_AND_UP), {
+  desc = 'Diagnostics loclist warnings and errors',
+})
+
+map('n', '<leader>dla', diagnostic_list(true, 'Diagnostics'), {
+  desc = 'Diagnostics loclist all',
+})

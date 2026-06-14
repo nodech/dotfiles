@@ -270,6 +270,9 @@ return {
     -- right side
     table.insert(list, '%=')
 
+    local progress = vim.ui.progress_status()
+    table.insert(list, progress)
+
     -- line number / total lines
     if cursor_pos[2] >= 80 then
       table.insert(list, colors.derror)
