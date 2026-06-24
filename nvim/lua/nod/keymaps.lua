@@ -89,3 +89,12 @@ end)
 map('n', '<leader>wf', function()
   vim.cmd 'set winfixwidth!'
 end)
+
+-- Toggle reserved line
+map('n', '<leader>tc', function ()
+  if vim.opt.cmdheight:get() == 0 then
+    vim.opt.cmdheight = 1
+  else
+    vim.opt.cmdheight = 0
+  end
+end)
