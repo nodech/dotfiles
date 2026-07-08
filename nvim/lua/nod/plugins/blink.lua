@@ -33,6 +33,8 @@ mod.setup {
     documentation = {
       auto_show = true,
       auto_show_delay_ms = 200,
+      -- winblend = 0,
+      -- treesitter_highlighting = false,
     },
 
     ghost_text = {
@@ -68,5 +70,8 @@ mod.setup {
 
   signature = {
     enabled = true,
+    -- window = {
+    --   treesitter_highlighting = false,
+    -- }
   },
 }

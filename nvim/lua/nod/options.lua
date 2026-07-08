@@ -22,6 +22,8 @@ vim.opt.mouse = 'a' -- mouse support
 
 -- Fold Configs
 vim.opt.foldenable = true -- enable folding
+-- vim.opt.foldmethod = 'manual'
+-- vim.opt.foldexpr = ''
 vim.opt.foldmethod = 'expr'
 vim.opt.foldexpr = 'v:lua.vim.treesitter.foldexpr()'
 
@@ -49,6 +51,10 @@ vim.opt.smartcase = true -- smart case
 vim.opt.autoindent = true -- auto indent
 vim.opt.smartindent = true -- smart indent
 vim.opt.completeopt = 'menuone,menu,longest,preview'
+
+-- vim.o.pumblend = 0
+-- vim.o.winblend = 0
+
 -- vim.opt.showtabline = 2       -- always on. (experiment with custom tabline)
 
 vim.opt.cmdheight = 0 -- Don't have reserved line ??
