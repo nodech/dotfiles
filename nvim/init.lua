@@ -1,3 +1,5 @@
+-- vim.g.loaded_matchparen = 1
+
 require('globals')
 require('nod.options')
 require('nod.plugins')

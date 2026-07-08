@@ -18,6 +18,28 @@ map('n', '<F2>', function()
   end
 end)
 
+-- Profiling helpers.
+map('n', '<leader>ps', function()
+  local path = '/tmp/nvim-profile-' .. os.date('%Y%m%d-%H%M%S') .. '.log'
+
+  vim.g.nod_profile_path = path
+  vim.cmd('profile start ' .. vim.fn.fnameescape(path))
+  vim.cmd('profile func *')
+  vim.cmd('profile file *')
+  vim.notify('Profile started: ' .. path)
+end, { desc = 'Start profile' })
+
+map('n', '<leader>pe', function()
+  vim.cmd('profile stop')
+
+  local path = vim.g.nod_profile_path
+  if path then
+    vim.notify('Profile saved: ' .. path)
+  else
+    vim.notify('Profile stopped')
+  end
+end, { desc = 'Stop profile' })
+
 -- folds
 map('n', '<leader>zc', ':set foldlevel=1<CR>')
 map('n', '<leader>zo', ':set foldlevel=99<CR>')

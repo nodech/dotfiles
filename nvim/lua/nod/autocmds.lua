@@ -32,11 +32,27 @@ local view_update = augroup('nod_view_update', { clear = true })
 autocmd('BufWinEnter', {
   group = view_update,
   pattern = '*',
-  command = 'silent! loadview',
+  callback = function()
+    vim.cmd('silent! loadview')
+    -- vim.wo.foldmethod = 'manual'
+    -- vim.wo.foldexpr = ''
+  end,
 })
 
 autocmd('BufWinLeave', {
   group = view_update,
   pattern = '*',
   command = 'silent! mkview',
+})
+
+autocmd('FileType', {
+  pattern = 'rust',
+  callback = function()
+    vim.schedule(function()
+      vim.cmd('syntax clear')
+      vim.bo.syntax = 'OFF'
+      vim.b.current_syntax = nil
+      pcall(vim.treesitter.start)
+    end)
+  end,
 })
