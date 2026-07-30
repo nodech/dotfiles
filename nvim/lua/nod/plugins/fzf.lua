@@ -81,3 +81,80 @@ vim.api.nvim_create_autocmd('FileType', {
     })
   end,
 })
+
+vim.cmd([[
+  let g:sg_filetype_lang_map = {
+    \ 'rust': 'rs',
+    \ 'javascript': 'javascript',
+    \ 'javascriptreact': 'jsx',
+    \ 'typescript': 'typescript',
+    \ 'typescriptreact': 'tsx',
+    \ 'python': 'python',
+    \ 'go': 'go',
+    \ 'lua': 'lua',
+    \ 'c': 'c',
+    \ 'cpp': 'cpp',
+    \ 'java': 'java',
+    \ 'kotlin': 'kotlin',
+    \ 'ruby': 'ruby',
+    \ 'html': 'html',
+    \ 'css': 'css',
+    \ 'json': 'json',
+    \ 'yaml': 'yaml',
+    \ }
+
+  function! SgLang() abort
+    return get(g:sg_filetype_lang_map, &filetype, &filetype)
+  endfunction
+
+  function! Sg(query, bang) abort
+    let l:root = finddir('.git', expand('%:p:h') . ';')
+    let l:dir = empty(l:root) ? getcwd() : fnamemodify(l:root, ':h')
+    let l:lang = SgLang()
+
+    if empty(l:lang)
+      echo 'No filetype detected'
+      return
+    endif
+
+    let l:jq = '[.file, (.range.start.line + 1 | tostring), (.range.start.column + 1 | tostring), (.text | gsub("\\s+"; " ") | .[0:240])] | @tsv'
+
+    let l:cmd =
+      \ 'cd ' . shellescape(l:dir) . ' && ' .
+      \ 'ast-grep run -l ' . shellescape(l:lang) .
+      \ ' -p ' . shellescape(a:query) .
+      \ ' --json=stream . ' .
+      \ '| jq -r ' . shellescape(l:jq)
+
+    call fzf#run(fzf#wrap({
+      \ 'source': l:cmd,
+      \ 'sink': function('SgOpen'),
+      \ 'options': [
+        \ '--prompt=sg:' . l:lang . '> ',
+        \ '--layout=reverse',
+        \ '--border',
+        \ '--ansi',
+        \ '--delimiter=\t',
+        \ '--with-nth=1,2,4',
+        \ '--preview=bat --style=numbers --color=always --highlight-line {2} {1}',
+        \ '--preview-window=right,50%,+{2}-3',
+      \ ],
+      \ }), a:bang)
+  endfunction
+
+  function! SgOpen(line) abort
+    if empty(a:line)
+      return
+    endif
+
+    let l:parts = split(a:line, "\t")
+    if len(l:parts) < 3
+      return
+    endif
+
+    execute 'edit +' . l:parts[1] . ' ' . fnameescape(l:parts[0])
+    call cursor(str2nr(l:parts[1]), str2nr(l:parts[2]))
+  endfunction
+
+  command! -bang -nargs=+ Sg call Sg(<q-args>, <bang>0)
+]])
