@@ -205,6 +205,14 @@ local plugins = {
       }
     end,
   },
+  {
+    gh('nodech/render-markdown.nvim'),
+    config_fn = function()
+      require('render-markdown').setup {
+        completions = { lsp = { enabled = true } },
+      }
+    end,
+  },
 }
 
 local run_config = function(mod)
