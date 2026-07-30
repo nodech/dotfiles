@@ -41,6 +41,10 @@ local languages = {
     name = 'c_ls',
     config = require 'nod.lsp.c_ls',
   },
+  {
+    name = 'zls',
+    config = require 'nod.lsp.zls',
+  }
 }
 
 for _, lang in pairs(languages) do
