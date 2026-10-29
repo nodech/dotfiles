@@ -27,6 +27,20 @@ autocmd('TextYankPost', {
   end,
 })
 
+-- Keep syntax foreground colors over Ayu's diff backgrounds.
+autocmd('ColorScheme', {
+  group = augroup('nod_ayu_diff', { clear = true }),
+  pattern = 'ayu',
+  callback = function()
+    for _, name in ipairs({ 'DiffAdd', 'DiffChange', 'DiffDelete', 'DiffText', 'DiffTextAdd' }) do
+      local hl = vim.api.nvim_get_hl(0, { name = name, link = false })
+      hl.fg = nil
+      hl.ctermfg = nil
+      vim.api.nvim_set_hl(0, name, hl)
+    end
+  end,
+})
+
 -- Save/restore view
 local view_update = augroup('nod_view_update', { clear = true })
 autocmd('BufWinEnter', {
