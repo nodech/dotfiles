@@ -18,7 +18,8 @@ exec 9>"${XDG_RUNTIME_DIR:?XDG_RUNTIME_DIR is not set}/sway-lock-awake.lock"
 flock -n 9 || exit 0
 
 config_dir="${XDG_CONFIG_HOME:-$HOME/.config}"
-bash "$config_dir/sway/scripts/sway-lock.sh"
+# A blue background distinguishes keep-awake mode from the normal black lock.
+bash "$config_dir/sway/scripts/sway-lock.sh" --color 2d4f67
 
 display_idle_pid=
 cleanup() {
@@ -33,9 +34,9 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 
 # Only start blanking once sway-lock.sh has successfully locked the session.
-# Input wakes the lock screen; five seconds of inactivity powers it off again.
+# Input wakes the lock screen; fifteen seconds of inactivity powers it off again.
 swayidle -w \
-  timeout 5 'swaymsg "output * power off"' \
+  timeout 15 'swaymsg "output * power off"' \
     resume 'swaymsg "output * power on"' &
 display_idle_pid="$!"
 
