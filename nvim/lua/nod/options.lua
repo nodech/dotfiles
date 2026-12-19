@@ -76,3 +76,5 @@ vim.g.mapleader = ','
 if os.getenv('NVIM_USE_OSC52') == '1' then
   vim.g.clipboard = 'osc52'
 end
+
+vim.opt.exrc = true
