@@ -1,5 +1,5 @@
-local actions = require('diffview.actions')
-require('diffview').setup({
+local actions = require('diffview-plus.actions')
+require('diffview-plus').setup({
   diff_binaries = false, -- Show diffs for binaries
   enhanced_diff_hl = false, -- See |diffview-config-enhanced_diff_hl|
   git_cmd = { 'git' }, -- The git executable followed by default args.

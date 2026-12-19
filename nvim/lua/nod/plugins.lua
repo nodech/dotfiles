@@ -47,10 +47,10 @@ local plugins = {
     config = 'nod.plugins.treesitter-textobjects',
   },
 
-  -- Diff view
+  -- Diff Plus view
   {
-    gh('nodech/diffview.nvim'),
-    config = 'nod.plugins.diffview',
+    gh('nodech/diffview-plus.nvim'),
+    config = 'nod.plugins.diffview-plus',
   },
 
   -- Completion and related
