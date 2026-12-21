@@ -7,3 +7,4 @@ compile_commands.json
 .cache
 .hs-tools
 .tool-versions
+.nvim.lua
