@@ -83,6 +83,7 @@ require('diffview').setup({
   commit_log_panel = {
     win_config = {}, -- See |diffview-config-win_config|
   },
+  worktree_filetypes = { 'rust' },
   default_args = { -- Default args prepended to the arg-list for the listed commands
     DiffviewOpen = {},
     DiffviewFileHistory = {},

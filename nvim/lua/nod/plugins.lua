@@ -49,7 +49,10 @@ local plugins = {
 
   -- Diff Plus view
   {
-    gh('nodech/diffview-plus.nvim'),
+    {
+      src = gh('nodech/diffview-plus.nvim'),
+      version = 'worktrees',
+    },
     config = 'nod.plugins.diffview-plus',
   },
 

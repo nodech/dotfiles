@@ -1,2 +1,1 @@
 -- Intentionally empty. Rust regex syntax is shadowed by syntax/rust.lua.
--

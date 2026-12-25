@@ -13,8 +13,9 @@
       "src": "https://github.com/nodech/catppuccin-nvim"
     },
     "diffview-plus.nvim": {
-      "rev": "1b6da475fb7dc37f3182b2f9491de0d2c49dcfc1",
-      "src": "https://github.com/nodech/diffview-plus.nvim"
+      "rev": "354cc20fe0aff25d0cf1515e1481b82ee542992d",
+      "src": "https://github.com/nodech/diffview-plus.nvim",
+      "version": "'worktrees'"
     },
     "fzf.vim": {
       "rev": "ddc14a6a5471147e2a38e6b32a7268282f669b0a",
